@@ -1,0 +1,24 @@
+{
+  "name": "krikbuzz-live-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/unit/*.test.js",
+    "test:contract": "node --disable-warning=ExperimentalWarning --test tests/contract/*.test.js",
+    "test:all": "node --disable-warning=ExperimentalWarning --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:load": "node --disable-warning=ExperimentalWarning tests/load/ws-50-clients.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "ioredis": "^5.6.0",
+    "jsonwebtoken": "^9.0.2",
+    "ws": "^8.18.1"
+  }
+}
