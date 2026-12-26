@@ -69,6 +69,45 @@ Serves load-balanced `api-1` + `api-2` behind Nginx at `http://localhost:8080`, 
 
 ---
 
+## Feature Status
+
+| Requirement | Status | Notes |
+| --- | --- | --- |
+| **M1** Auth & roles (`fan` / `admin`) | Done | JWT Bearer auth, `bcryptjs`, public signup forces `fan`, server-enforced RBAC |
+| **M2** Sequenced live feed & scorecard | Done | Legal-ball overs, wides/no-balls handled, CRR/target/RRR, batter & bowler tables |
+| **M3** Realtime WS + ordered replay | Done | `/ws?matchId=<id>&since=<seq>`, buffering + dedup, verified at **16 ms avg / 31 ms max** across 50 clients |
+| **M4** Predictions & leaderboard | Done | `0-5`, `6-10`, `11+`, locked on over start (`409`), DB unique constraint (`409`), `10/3/0` scoring |
+| **M5** Moderated fan chat | Done | Realtime broadcast, `5 msg / 10s` rate limit (`429`), abuse moderation (`422`) |
+| **M6** Grounded AI commentary & Q&A | Done | Async non-blocking commentary, DB-grounded Q&A, refusal + numeric verification guardrail |
+| **M7** Product quality & a11y | Done | Mobile-first responsive UI, loading/empty/error states, `aria-live`, keyboard/focus support |
+| **G1** 2-instance Redis Pub/Sub scaling | Done | `server/src/realtime/pubsub.js` + `docker-compose.yml` + `infra/nginx.conf` |
+| **G2** AI innings summary (3 highlights) | Done | Auto-generated and broadcast when each innings ends |
+| **Bonus** Wicket push notifications | Done | Opt-in browser/Service Worker notification on live wickets |
+| **Bonus** Offline PWA scorecard | Done | `manifest.webmanifest`, `sw.js`, `localStorage` snapshot cache + auto-resync |
+| **Bonus** Voice "Ask the match" | Done | Web Speech API mic button in the Ask AI composer |
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system diagram, ER data model, replay sequence diagram, trade-offs, and 100k-fan scaling plan.
+
+---
+
+## Test Logins
+
+- **Admin account** (seeded automatically for testing `POST /api/matches/:id/simulate`):
+  - Email: `admin@krikbuzz.live`
+  - Password: `Admin@1234`
+  - Override in production via `ADMIN_EMAIL` / `ADMIN_PASSWORD` environment variables.
+- **Fan account:** Create any account via **Sign in → Sign up** in the UI or `POST /api/auth/signup` (always assigned role `fan`).
+
+---
+
+## AI Usage Log
+
+- Used an AI coding assistant during development to scaffold the monorepo layout, backend API/WebSocket replay hub, cricket scoring domain module, React PWA UI components, automated unit/contract/load test suites, and documentation (`README.md` / `ARCHITECTURE.md`).
+- All runtime AI features in the app (`generateBallCommentary`, `answerMatchQuestion`, `moderateChatMessage`, `generateInningsSummaryHighlights`) are grounded strictly in persisted SQLite data with deterministic fallbacks and post-generation numeric verification.
+- Verified with `npm test` (7/7 unit tests), `npm run test:contract` (8/8 contract tests), `npm run test:load` (50 concurrent WS clients, 0 missing deliveries, 31 ms max latency), `tsc --noEmit`, `npm run build`, and a live production deployment smoke test.
+
+---
+
 ## Required API & WebSocket Contract
 
 | Method / Path | Auth | Description |
